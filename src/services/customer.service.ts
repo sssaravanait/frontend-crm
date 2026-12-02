@@ -13,6 +13,15 @@ import type {
  * Throws ApiError (via toApiError in components) on any failure.
  */
 
+const toPayload = (values: CustomerFormData) => ({
+    name: values.name.trim(),
+    email: values.email.trim().toLowerCase(),
+    phone: values.phone.trim() || undefined, // empty string -> omitted, backend expects optional
+    company: values.company.trim() || undefined,
+    status: values.status,
+    notes: values.notes.trim() || undefined,
+});
+
 /** GET /customers — server-side pagination, search and sort */
 export const listCustomers = async (query: ListCustomersQuery): Promise<CustomersPageResponse> => {
     const { data } = await apiClient.get<CustomersPageResponse>("/customers", { params: query });
@@ -28,15 +37,6 @@ export const getCustomer = async (id: string): Promise<Customer> => {
     }
     return data.data.customer;
 };
-
-const toPayload = (values: CustomerFormData) => ({
-    name: values.name.trim(),
-    email: values.email.trim().toLowerCase(),
-    phone: values.phone.trim() || undefined, // empty string -> omitted, backend expects optional
-    company: values.company.trim() || undefined,
-    status: values.status,
-    notes: values.notes.trim() || undefined,
-});
 
 export const createCustomer = async (values: CustomerFormData): Promise<Customer> => {
     const { data } = await apiClient.post<CustomerResponse>("/customers", toPayload(values));
